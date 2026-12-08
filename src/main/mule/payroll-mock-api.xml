@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config1" doc:name="HTTP Listener config" doc:id="8edd8a46-31e2-4b32-9607-7ec88449ff03" >
+		<http:listener-connection host="0.0.0.0" port="8083" />
+	</http:listener-config>
+	<flow name="payroll-mock-apiFlow" doc:id="3fadf793-e5e2-4e81-b934-bddc7282bbbb" >
+		<http:listener doc:name="Listener" doc:id="e06ec8ab-3568-4960-b706-61c663eab353" config-ref="HTTP_Listener_config1" path="/payroll/employees"/>
+		<ee:transform doc:name="Transform Message" doc:id="f6a63d19-eef7-4c40-8d4f-47c173e596d0" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    payrollId: "PAY-001",
+    employeeId: payload.employeeId,
+    status: "CREATED",
+    message: "Employee successfully created in Payroll"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>

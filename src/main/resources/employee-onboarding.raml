@@ -1,0 +1,73 @@
+#%RAML 1.0
+
+title: Employee Onboarding API
+version: v1
+baseUri: http://localhost:8081/api
+mediaType: application/json
+
+types:
+
+  Employee:
+    type: object
+    properties:
+      employeeId:
+        type: string
+        example: EMP001
+      firstName:
+        type: string
+        example: John
+      lastName:
+        type: string
+        example: Doe
+      email:
+        type: string
+        example: john.doe@company.com
+      department:
+        type: string
+        example: IT
+      employmentType:
+        type: string
+        enum:
+          - FULL_TIME
+          - PART_TIME
+          - CONTRACT
+        example: FULL_TIME
+      salary:
+        type: number
+        example: 60000
+
+/employees:
+
+  post:
+    description: Register a new employee for onboarding
+
+    body:
+      application/json:
+        type: Employee
+
+    responses:
+
+      201:
+        body:
+          application/json:
+            example:
+              message: Employee onboarded successfully
+              employeeId: EMP001
+
+      400:
+        body:
+          application/json:
+            example:
+              error: Invalid employee data
+
+      409:
+        body:
+          application/json:
+            example:
+              error: Employee already exists
+
+      500:
+        body:
+          application/json:
+            example:
+              error: Internal server error

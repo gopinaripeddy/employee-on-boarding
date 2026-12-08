@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:validation="http://www.mulesoft.org/schema/mule/validation" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+    <http:listener-config name="employee-onboarding-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+    <apikit:config name="employee-onboarding-config" api="employee-onboarding.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <db:config name="Database_Config" doc:name="Database Config" doc:id="a39d1662-4d64-41bb-84ae-bb6e083619ef" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="Gopi123@Abhi123" database="employee_onboarding" />
+	</db:config>
+	<http:request-config name="HTTP_Request_configuration" doc:name="HTTP Request configuration" doc:id="c28df136-d001-4084-a741-932421d4cd9a" >
+		<http:request-connection host="local host" port="8083" />
+	</http:request-config>
+	<http:request-config name="HTTP_Request_configuration1" doc:name="HTTP Request configuration" doc:id="58571332-d47b-49af-b87f-759285a3a3cc" >
+		<http:request-connection host="localhost" port="8084" />
+	</http:request-config>
+	<flow name="employee-onboarding-main">
+        <http:listener config-ref="employee-onboarding-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="employee-onboarding-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="6dc0fb55-c265-4d2f-9d9b-522139399405" type="APP:EMPLOYEE_EXISTS">
+				<set-variable value="409" doc:name="Set Variable" doc:id="79eebb84-e25a-4476-b76c-dfd682d786ca" variableName="httpStatus"/>
+				<ee:transform doc:name="Transform Message" doc:id="c6baacd2-6b0a-4f98-858d-3f6212ad3f8c" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    message: "Employee already exists"
+}]]></ee:set-payload>
+					</ee:message>
+				</ee:transform>
+			</on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="employee-onboarding-console">
+        <http:listener config-ref="employee-onboarding-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="employee-onboarding-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="post:\employees:application\json:employee-onboarding-config">
+		<validation:is-not-blank-string doc:name="Is not blank string" doc:id="7a6bbde3-aad3-49c7-a62d-c5e7f1f6af97" value="#[payload.employeeId]"/>
+		<validation:is-not-blank-string doc:name="Is not blank string" doc:id="2234e51b-f3fa-4202-9f0b-79125d8d0cc6" value="#[payload.firstName]"/>
+		<validation:is-not-blank-string doc:name="Is not blank string" doc:id="c42a6f54-703c-4c90-b6a3-098d12bab815" value="#[payload.lastName]"/>
+		<validation:is-not-blank-string doc:name="Is not blank string" doc:id="7d8517fe-f9d8-4f12-8a29-7c7eeb5b2f7a" value="#[payload.email]"/>
+		<validation:is-not-blank-string doc:name="Is not blank string" doc:id="40410c7f-048a-4914-b081-68b83e04b1a3" value="#[payload.department]"/>
+		<validation:is-not-blank-string doc:name="Is not blank string" doc:id="5f302784-68cd-4043-a6c6-3c48bde33314" value="#[payload.employmentType]"/>
+		<validation:is-number numberType="LONG" doc:name="Is number" doc:id="4b78b3f0-1567-4ac1-83fb-a8b0d8ee1796" value="#[payload.salary]"/>
+		<set-variable value="#[payload.employeeId]" doc:name="Set Variable" doc:id="42c9dceb-0a31-48b0-866f-3fb9bbd2d167" variableName="employeeId"/>
+		<set-variable value="#[payload.employmentType]" doc:name="Set Variable" doc:id="501cafe3-9053-4dad-88f5-ac283820def1" variableName="employmentType"/>
+		<set-variable value="#[payload]" doc:name="Set Variable" doc:id="a2d25835-ad5d-4a63-b360-512318560d32" variableName="employeeData"/>
+		<db:select doc:name="Select" doc:id="91958d1e-aff7-457e-8c5d-d3290cdd5771" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT employee_id
+FROM employees
+WHERE employee_id = :employeeId]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+    employeeId: vars.employeeId
+}]]]></db:input-parameters>
+		</db:select>
+		<choice doc:name="Choice" doc:id="0e0e9e52-c057-44a3-9e35-7714fce6206e" >
+			<when expression="#[!isEmpty(payload)]">
+				<raise-error doc:name="Raise error" doc:id="c5ad80b0-956f-4b58-8f09-1a201d7ec095" type="APP:EMPLOYEE_EXISTS" description="Employee already exists"/>
+			</when>
+			<otherwise >
+				<logger level="INFO" doc:name="Logger" doc:id="f6559e4b-75f8-4cff-b52e-af0beb0e392a" message="#[{&#10;    employeeType: vars.employeeData.employmentType,&#10;    employeeTypeLength: sizeOf(vars.employeeData.employmentType as String),&#10;    variableType: typeOf(vars.employeeData.employmentType)&#10;}]"/>
+				<db:insert doc:name="Insert" doc:id="bd8918bf-21b6-40cf-90c6-325380512b64" config-ref="Database_Config">
+					<db:sql><![CDATA[INSERT INTO employees
+(employee_id, first_name, last_name, employment_type)
+VALUES
+(:employeeId, :firstName, :lastName, :employmentType)]]></db:sql>
+					<db:input-parameters><![CDATA[#[{
+    employeeId: vars.employeeId,
+    firstName: vars.employeeData.firstName,
+    lastName: vars.employeeData.lastName,
+    employmentType: vars.employeeData.employmentType
+}]]]></db:input-parameters>
+				</db:insert>
+				<http:request
+    method="GET"
+    doc:name="HR Eligibility Request"
+    url="#['http://localhost:8082/hr/eligibility/' ++ vars.employeeId]"/>
+				<choice doc:name="Benefits" doc:id="4c33cdbe-744f-4d23-8099-8b91cd47b1b9" >
+					<when expression="#[payload.eligible == true]">
+						<ee:transform doc:name="Transform Message" doc:id="331ed367-563f-4807-8a0a-1d97c3695f51" >
+							<ee:message >
+								<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    employeeId: payload.employeeId,
+    employmentType: vars.employmentType,
+    benefits:
+        if (vars.employmentType == "FULL_TIME")
+        {
+            healthInsurance: true,
+            paidLeave: 20,
+            bonusPercentage: 10
+        }
+        else
+        {
+            healthInsurance: false,
+            paidLeave: 10,
+            bonusPercentage: 5
+        }
+}]]></ee:set-payload>
+							</ee:message>
+						</ee:transform>
+						<http:request method="POST" doc:name="Request" doc:id="eea29ded-1a64-4edf-9ed4-340a33a9eb71" url="http://localhost:8083/payroll/employees" config-ref="HTTP_Request_configuration">
+							<http:body ><![CDATA[#[%dw 2.0
+output application/json
+---
+{
+    employeeId: payload.employeeId,
+    employmentType: payload.employmentType,
+    benefits: payload.benefits
+}]]]></http:body>
+						</http:request>
+						<http:request method="PUT" doc:name="Request" doc:id="edd8d65e-ed74-4bf0-8b2c-2c2ebc9ea8e5" config-ref="HTTP_Request_configuration1" url="http://localhost:8084/notifications/welcome"/>
+					</when>
+					<otherwise >
+						<raise-error doc:name="Raise error" doc:id="0e7d279e-b9d8-4856-a50f-8ed886ccfbe1" type="APP:HR_NOT_ELIGIBLE" description="Employee is not eligible according to HR"/>
+					</otherwise>
+				</choice>
+			</otherwise>
+		</choice>
+    </flow>
+</mule>

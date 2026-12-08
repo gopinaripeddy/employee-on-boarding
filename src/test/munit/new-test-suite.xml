@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="new-test-suite.xml" />
+	<munit:test name="new-test-suite-post:\employees:application\json:employee-onboarding-configTest1" doc:id="96f07977-562e-4687-be55-9c73762f26e3" description="Test">
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to post:\employees:application\json:employee-onboarding-config" doc:id="851159f4-d6de-4bb0-806b-34378306ceb9" name="post:\employees:application\json:employee-onboarding-config"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>
